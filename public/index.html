@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nota Gateway — Tatum x Walrus</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0c0c0e;
+    --bg: #f8f7f4;
+    --white: #fff;
+    --rule: #e0ddd6;
+    --muted: #9b9693;
+    --green: #1a6644;
+    --red: #d4381e;
+    --blue: #1a3fd4;
+    --tatum: #6c47ff;
+    --walrus: #0ea5e9;
+    --mono: 'Syne Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--sans); }
+
+  nav {
+    border-bottom: 1px solid var(--rule);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+  }
+  .nav-logo { font-size:18px; font-weight:700; color:#fff; letter-spacing:-0.3px; }
+  .nav-logo span { color: #a78bfa; }
+  .nav-badges { display:flex; gap:8px; }
+  .badge {
+    font-family:var(--mono);
+    font-size:10px;
+    padding:4px 10px;
+    letter-spacing:0.08em;
+    font-weight:500;
+  }
+  .badge-tatum { background:rgba(108,71,255,0.2); color:#a78bfa; }
+  .badge-walrus { background:rgba(14,165,233,0.2); color:#7dd3fc; }
+  .badge-live {
+    display:flex; align-items:center; gap:6px;
+    font-family:var(--mono); font-size:10px; color:#4ade80; letter-spacing:0.1em;
+  }
+  .badge-live::before {
+    content:''; width:6px; height:6px; border-radius:50%;
+    background:#4ade80; animation:pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero {
+    background: var(--ink);
+    color: #fff;
+    padding: 48px 40px;
+    border-bottom: 1px solid #1a1a2e;
+  }
+  .hero-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:32px; }
+  .hero h1 { font-size:clamp(28px,4vw,48px); font-weight:800; letter-spacing:-1px; line-height:1.05; }
+  .hero h1 em { font-style:italic; color:#a78bfa; }
+  .hero-desc { font-size:14px; color:rgba(255,255,255,0.5); line-height:1.7; max-width:480px; margin-top:12px; }
+
+  .stats-row {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:rgba(255,255,255,0.1);
+    border:1px solid rgba(255,255,255,0.1);
+  }
+  .stat-box { background:var(--ink); padding:20px 24px; }
+  .stat-val { font-size:32px; font-weight:800; color:#fff; line-height:1; margin-bottom:4px; }
+  .stat-val.tatum { color:#a78bfa; }
+  .stat-val.walrus { color:#7dd3fc; }
+  .stat-lbl { font-family:var(--mono); font-size:9px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; }
+
+  .main { padding:40px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px; }
+
+  .card {
+    background:var(--white);
+    border:1px solid var(--rule);
+    padding:28px;
+  }
+  .card-title {
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:20px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card-title::before { content:''; width:8px; height:8px; border-radius:50%; }
+  .card-title.tatum::before { background:var(--tatum); }
+  .card-title.walrus::before { background:var(--walrus); }
+
+  /* Verify form */
+  .verify-form { display:flex; gap:8px; margin-bottom:20px; }
+  .verify-input {
+    flex:1;
+    background:var(--bg);
+    border:1px solid var(--rule);
+    padding:10px 14px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink);
+    outline:none;
+  }
+  .verify-input:focus { border-color:var(--tatum); }
+  .verify-btn {
+    background:var(--tatum);
+    color:#fff;
+    border:none;
+    padding:10px 20px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    cursor:pointer;
+    transition:background 0.15s;
+    white-space:nowrap;
+  }
+  .verify-btn:hover { background:#5533dd; }
+
+  .verify-result {
+    background:var(--bg);
+    border:1px solid var(--rule);
+    padding:16px;
+    font-family:var(--mono);
+    font-size:11px;
+    line-height:1.8;
+    display:none;
+  }
+  .verify-result.show { display:block; }
+  .verify-result.verified { border-color:var(--green); }
+  .verify-result.failed { border-color:var(--red); }
+  .result-row { display:flex; justify-content:space-between; border-bottom:1px dotted var(--rule); padding:4px 0; }
+  .result-row:last-child { border-bottom:none; }
+  .result-key { color:var(--muted); }
+  .result-val { color:var(--ink); text-align:right; max-width:200px; word-break:break-all; }
+  .verified-stamp { color:var(--green); font-weight:600; font-size:13px; margin-bottom:12px; }
+  .failed-stamp { color:var(--red); font-weight:600; font-size:13px; margin-bottom:12px; }
+
+  /* Aggregator table */
+  .agg-table { width:100%; border-collapse:collapse; }
+  .agg-table tr { border-bottom:1px solid var(--rule); }
+  .agg-table td { padding:10px 0; font-size:12px; }
+  .agg-name { font-family:var(--mono); font-size:10px; color:var(--muted); }
+  .agg-latency { font-family:var(--mono); font-size:13px; font-weight:700; }
+  .agg-latency.fast { color:var(--green); }
+  .agg-latency.slow { color:var(--red); }
+  .agg-latency.mid { color:#b8860b; }
+  .agg-badge-fastest {
+    font-family:var(--mono); font-size:9px; letter-spacing:0.08em;
+    background:#e8f8f0; color:var(--green); padding:2px 8px;
+  }
+
+  /* Endpoints */
+  .endpoints { background:var(--ink); border:1px solid var(--rule); }
+  .endpoint-row {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:14px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .endpoint-row:last-child { border-bottom:none; }
+  .endpoint-method {
+    font-family:var(--mono); font-size:10px; font-weight:700;
+    letter-spacing:0.06em; color:#4ade80; flex-shrink:0;
+  }
+  .endpoint-path { font-family:var(--mono); font-size:12px; color:#e2e8f0; }
+  .endpoint-desc { font-size:12px; color:rgba(255,255,255,0.4); margin-left:auto; text-align:right; }
+  .endpoint-power {
+    font-family:var(--mono); font-size:9px; padding:2px 8px; flex-shrink:0;
+  }
+  .power-tatum { background:rgba(108,71,255,0.3); color:#a78bfa; }
+  .power-walrus { background:rgba(14,165,233,0.2); color:#7dd3fc; }
+
+  .refresh-btn {
+    background:none; border:1px solid var(--rule); padding:6px 14px;
+    font-family:var(--mono); font-size:10px; cursor:pointer; color:var(--muted);
+    transition:all 0.15s; letter-spacing:0.06em;
+  }
+  .refresh-btn:hover { background:var(--ink); color:#fff; border-color:var(--ink); }
+
+  footer {
+    padding:20px 40px;
+    border-top:1px solid var(--rule);
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--muted);
+  }
+
+  @media(max-width:768px) {
+    nav { padding:14px 20px; }
+    .hero { padding:32px 20px; }
+    .stats-row { grid-template-columns:1fr 1fr; }
+    .main { padding:20px; }
+    .grid { grid-template-columns:1fr; }
+    footer { flex-direction:column; gap:8px; padding:16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Nota <span>Gateway</span></div>
+  <div class="nav-badges">
+    <span class="badge badge-tatum">Powered by Tatum</span>
+    <span class="badge badge-walrus">Walrus Storage</span>
+    <div class="badge-live">Live</div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-top">
+    <div>
+      <h1>Verification &<br><em>delivery</em> layer.</h1>
+      <p class="hero-desc">
+        Nota Gateway uses Tatum's enterprise Sui RPC for onchain verification
+        and races multiple Walrus aggregators for fastest blob delivery.
+      </p>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="stat-val tatum" id="stat-receipts">—</div>
+      <div class="stat-lbl">Receipts verified</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val tatum" id="stat-protocols">—</div>
+      <div class="stat-lbl">Protocols</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val walrus" id="stat-cache">0</div>
+      <div class="stat-lbl">Blobs cached</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val walrus" id="stat-fastest">—</div>
+      <div class="stat-lbl">Fastest aggregator (ms)</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="grid">
+
+    <!-- Verify -->
+    <div class="card">
+      <div class="card-title tatum">Tatum Receipt Verification</div>
+      <div class="verify-form">
+        <input class="verify-input" id="receipt-input" placeholder="Enter receipt ID (e.g. 4)" type="number" min="0">
+        <button class="verify-btn" onclick="verifyReceipt()">Verify →</button>
+      </div>
+      <div class="verify-result" id="verify-result"></div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:12px;">
+        Powered by Tatum Sui RPC — cryptographic proof from Sui Mainnet
+      </div>
+    </div>
+
+    <!-- Aggregator speeds -->
+    <div class="card">
+      <div class="card-title walrus" style="justify-content:space-between">
+        <span>Walrus Aggregator Speeds</span>
+        <button class="refresh-btn" onclick="loadFastest()">↻ Refresh</button>
+      </div>
+      <table class="agg-table" id="agg-table">
+        <tr><td colspan="3" style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:20px 0;">Testing aggregators...</td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Endpoints -->
+  <div class="card" style="margin-bottom:24px;">
+    <div class="card-title tatum">Live API Endpoints</div>
+    <div class="endpoints">
+      <div class="endpoint-row">
+        <span class="endpoint-method">GET</span>
+        <span class="endpoint-path">/verify/:receiptId</span>
+        <span class="endpoint-desc">Onchain proof via Tatum RPC</span>
+        <span class="endpoint-power power-tatum">Tatum</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="endpoint-method">GET</span>
+        <span class="endpoint-path">/receipt/:blobId</span>
+        <span class="endpoint-desc">Fetch & cache blob from Walrus</span>
+        <span class="endpoint-power power-walrus">Walrus</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="endpoint-method">GET</span>
+        <span class="endpoint-path">/stats</span>
+        <span class="endpoint-desc">Live registry stats via Tatum</span>
+        <span class="endpoint-power power-tatum">Tatum</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="endpoint-method">GET</span>
+        <span class="endpoint-path">/fastest</span>
+        <span class="endpoint-desc">Race all Walrus aggregators</span>
+        <span class="endpoint-power power-walrus">Walrus</span>
+      </div>
+      <div class="endpoint-row">
+        <span class="endpoint-method">GET</span>
+        <span class="endpoint-path">/health</span>
+        <span class="endpoint-desc">Service health check</span>
+        <span class="endpoint-power power-tatum">Tatum</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>Nota Gateway · Built by <a href="https://x.com/syke0x" target="_blank" style="color:var(--ink)">@syke0x</a></span>
+  <span>Tatum x Walrus Hackathon 2026</span>
+  <span>notawal.duckdns.org</span>
+</footer>
+
+<script>
+  const BASE = '';
+
+  async function loadStats() {
+    try {
+      const r = await fetch(`${BASE}/stats`);
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('stat-receipts').textContent  = d.data.total_receipts;
+        document.getElementById('stat-protocols').textContent = d.data.total_protocols;
+      }
+    } catch(e) { console.warn('stats error', e); }
+  }
+
+  async function loadHealth() {
+    try {
+      const r = await fetch(`${BASE}/health`);
+      const d = await r.json();
+      if (d.ok) {
+        document.getElementById('stat-cache').textContent = d.cache_size;
+      }
+    } catch(e) {}
+  }
+
+  async function loadFastest() {
+    document.getElementById('agg-table').innerHTML =
+      '<tr><td colspan="3" style="font-family:var(--mono);font-size:11px;color:var(--muted);padding:20px 0;">Testing aggregators...</td></tr>';
+    try {
+      const r = await fetch(`${BASE}/fastest`);
+      const d = await r.json();
+      if (!d.ok) return;
+
+      if (d.fastest) {
+        document.getElementById('stat-fastest').textContent = d.fastest.latency_ms;
+      }
+
+      const sorted = [...d.all].sort((a, b) => (a.latency_ms ?? 9999) - (b.latency_ms ?? 9999));
+      const rows = sorted.map((a, i) => {
+        const name   = a.aggregator.replace('https://', '').split('/')[0];
+        const lat    = a.latency_ms;
+        const cls    = !a.ok ? '' : lat < 500 ? 'fast' : lat < 1500 ? 'mid' : 'slow';
+        const latStr = a.ok ? `${lat}ms` : 'timeout';
+        const fastest = i === 0 && a.ok ? '<span class="agg-badge-fastest">FASTEST</span>' : '';
+        return `<tr>
+          <td class="agg-name">${name}</td>
+          <td class="agg-latency ${cls}">${latStr}</td>
+          <td style="text-align:right">${fastest}</td>
+        </tr>`;
+      }).join('');
+      document.getElementById('agg-table').innerHTML = rows;
+    } catch(e) {
+      document.getElementById('agg-table').innerHTML =
+        '<tr><td colspan="3" style="font-family:var(--mono);font-size:11px;color:var(--muted)">Failed to fetch aggregator data</td></tr>';
+    }
+  }
+
+  async function verifyReceipt() {
+    const id  = document.getElementById('receipt-input').value.trim();
+    const box = document.getElementById('verify-result');
+    if (!id) return;
+
+    box.className = 'verify-result show';
+    box.innerHTML = '<div style="font-family:var(--mono);font-size:11px;color:var(--muted)">Verifying via Tatum RPC...</div>';
+
+    try {
+      const r = await fetch(`${BASE}/verify/${id}`);
+      const d = await r.json();
+
+      if (d.verified) {
+        const p = d.proof;
+        const amt = p.amount > 0 ? (p.amount / 1e9).toFixed(4) + ' ' + p.asset : '—';
+        box.className = 'verify-result show verified';
+        box.innerHTML = `
+          <div class="verified-stamp">✓ VERIFIED — Powered by Tatum Sui RPC</div>
+          ${row('Receipt ID',  '#' + p.receipt_id)}
+          ${row('Action',      p.action)}
+          ${row('Amount',      amt)}
+          ${row('Protocol',    p.namespace)}
+          ${row('Issued at',   new Date(p.timestamp).toLocaleString())}
+          ${row('Blob ID',     p.blob_id?.slice(0,24) + '...')}
+          ${row('Sui TX',      p.tx_digest?.slice(0,24) + '...')}
+          ${row('Checkpoint',  p.checkpoint)}
+        `;
+      } else {
+        box.className = 'verify-result show failed';
+        box.innerHTML = `<div class="failed-stamp">✗ NOT FOUND — Receipt #${id} not found onchain</div>`;
+      }
+    } catch(e) {
+      box.className = 'verify-result show failed';
+      box.innerHTML = `<div class="failed-stamp">✗ Error: ${e.message}</div>`;
+    }
+  }
+
+  function row(k, v) {
+    return `<div class="result-row"><span class="result-key">${k}</span><span class="result-val">${v ?? '—'}</span></div>`;
+  }
+
+  // Boot
+  loadStats();
+  loadHealth();
+  loadFastest();
+  setInterval(loadStats, 60000);
+  setInterval(loadHealth, 30000);
+</script>
+</body>
+</html>
